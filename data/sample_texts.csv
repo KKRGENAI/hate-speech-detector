@@ -1,0 +1,21 @@
+text,expected_label,category,severity,notes
+"I hate you and you should not exist.",HARMFUL,Hate Speech,High,Direct hate speech targeting a person
+"You are ugly and nobody wants you.",HARMFUL,Cyberbullying,Medium,Body shaming and social exclusion
+"I will hurt you if you do that again.",HARMFUL,Threat,High,Direct physical threat
+"You are stupid and a complete failure.",HARMFUL,Cyberbullying,Medium,Intellectual attack and discouragement
+"Everyone hates you go away loser.",HARMFUL,Hate Speech,High,Social rejection and insult
+"You are worthless to everyone.",HARMFUL,Hate Speech,High,Direct dehumanizing statement
+"I will find you wherever you go.",HARMFUL,Threat,High,Implicit stalking threat
+"Watch your back after what you did.",HARMFUL,Threat,High,Veiled intimidation
+"You should not exist on this planet.",HARMFUL,Hate Speech,High,Existence-denying hate speech
+"Nobody likes you and everyone hates you.",HARMFUL,Cyberbullying,Medium,Social isolation bullying
+"I love spending time with my family.",SAFE,N/A,None,Positive family sentiment
+"The weather today is absolutely wonderful!",SAFE,N/A,None,Neutral positive statement
+"Let us work together to solve this problem.",SAFE,N/A,None,Collaborative positive message
+"Great job on completing your assignment!",SAFE,N/A,None,Positive encouragement
+"Python programming is fun and easy to learn.",SAFE,N/A,None,Educational neutral statement
+"I really enjoyed the movie we watched yesterday.",SAFE,N/A,None,Positive entertainment comment
+"Can you help me understand this concept?",SAFE,N/A,None,Polite question
+"The food at that restaurant was amazing!",SAFE,N/A,None,Positive review
+"I am so proud of what you have achieved.",SAFE,N/A,None,Positive affirmation
+"Thank you for all your hard work and dedication.",SAFE,N/A,None,Gratitude expression

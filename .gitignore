@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+*.so
+
+# Virtual environment
+venv/
+.venv/
+env/
+.env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Results / outputs
+*.json
+*.log
+
+# HuggingFace model cache
+.cache/
+
+# OS
+.DS_Store
+Thumbs.db

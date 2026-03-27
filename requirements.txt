@@ -1,0 +1,32 @@
+# ============================================================
+#  HATE SPEECH DETECTOR — Python Requirements
+#  Developed by: KKR Gen AI Innovations
+#  Website: https://kkrgenaiinnovations.com/
+# ============================================================
+#
+#  HOW TO INSTALL:
+#    pip install -r requirements.txt
+#
+#  INSTALLATION ORDER MATTERS — install in this order:
+#    1. Core libraries (flask, requests)
+#    2. AI libraries (torch, transformers) — optional but recommended
+# ============================================================
+
+# ─── WEB FRAMEWORK ────────────────────────────────────────────
+flask>=2.3.0                # Web application framework
+
+# ─── DATA PROCESSING ──────────────────────────────────────────
+pandas>=2.0.0               # For reading CSV datasets
+numpy>=1.24.0               # Numerical operations
+
+# ─── AI / MACHINE LEARNING (Optional but Recommended) ─────────
+# Uncomment these lines if you want to use the AI-Based Detector
+# Note: torch download is ~2GB, transformers is ~500MB model
+#
+# torch>=2.0.0              # PyTorch deep learning framework
+# transformers>=4.35.0      # HuggingFace transformers library
+# sentencepiece>=0.1.99     # Tokenization library
+
+# ─── UTILITIES ────────────────────────────────────────────────
+python-dotenv>=1.0.0        # For loading environment variables
+colorama>=0.4.6             # Colored terminal output (Windows support)

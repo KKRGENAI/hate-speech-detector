@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hate Speech Detector | KKR Gen AI Innovations</title>
+    <style>
+        /* ─── GLOBAL STYLES ─────────────────────────────────── */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* ─── HEADER ─────────────────────────────────────────── */
+        header {
+            background: rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 16px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover { color: #a78bfa; }
+
+        /* ─── HERO SECTION ───────────────────────────────────── */
+        .hero {
+            text-align: center;
+            padding: 50px 20px 30px;
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #a78bfa, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.6);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ─── MAIN CONTAINER ─────────────────────────────────── */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ─── CARD ───────────────────────────────────────────── */
+        .card {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 18px;
+            color: #a78bfa;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ─── TEXTAREA ───────────────────────────────────────── */
+        textarea {
+            width: 100%;
+            min-height: 140px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            padding: 14px;
+            resize: vertical;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            border-color: #a78bfa;
+        }
+
+        textarea::placeholder { color: rgba(255,255,255,0.3); }
+
+        /* ─── BUTTON ─────────────────────────────────────────── */
+        .btn-analyze {
+            margin-top: 14px;
+            padding: 13px 35px;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.3s, transform 0.2s;
+            width: 100%;
+        }
+
+        .btn-analyze:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-analyze:active { transform: translateY(0); }
+        .btn-analyze:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* ─── CHAR COUNT ─────────────────────────────────────── */
+        .char-count {
+            text-align: right;
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.4);
+            margin-top: 5px;
+        }
+
+        /* ─── RESULT BOX ─────────────────────────────────────── */
+        #result-box {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .verdict-badge {
+            padding: 8px 22px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .verdict-harmful { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+        .verdict-safe    { background: linear-gradient(135deg, #22c55e, #15803d); }
+
+        .severity-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .sev-none   { background: rgba(100,116,139,0.3); color: #94a3b8; }
+        .sev-low    { background: rgba(234,179,8,0.2);   color: #facc15; }
+        .sev-medium { background: rgba(249,115,22,0.2);  color: #fb923c; }
+        .sev-high   { background: rgba(239,68,68,0.2);   color: #f87171; }
+
+        /* ─── DETAIL GRID ─────────────────────────────────────── */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 600px) { .detail-grid { grid-template-columns: 1fr; } }
+
+        .detail-item {
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .detail-label {
+            font-size: 0.76rem;
+            color: rgba(255,255,255,0.45);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 0.96rem;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        /* ─── TAG LIST ───────────────────────────────────────── */
+        .tag-list { display: flex; flex-wrap: wrap; gap: 7px; }
+
+        .tag {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            background: rgba(167,139,250,0.2);
+            color: #a78bfa;
+            border: 1px solid rgba(167,139,250,0.3);
+        }
+
+        .tag-red {
+            background: rgba(239,68,68,0.2);
+            color: #f87171;
+            border-color: rgba(239,68,68,0.3);
+        }
+
+        /* ─── RECOMMENDATION ─────────────────────────────────── */
+        .recommendation {
+            margin-top: 18px;
+            padding: 14px 18px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            border-left: 4px solid;
+        }
+
+        .rec-none   { border-color: #22c55e; background: rgba(34,197,94,0.08);  color: #86efac; }
+        .rec-low    { border-color: #facc15; background: rgba(234,179,8,0.08);  color: #fde047; }
+        .rec-medium { border-color: #fb923c; background: rgba(249,115,22,0.08); color: #fdba74; }
+        .rec-high   { border-color: #f87171; background: rgba(239,68,68,0.08);  color: #fca5a5; }
+
+        /* ─── SAMPLE TEXTS ───────────────────────────────────── */
+        .sample-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .sample-btn {
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: rgba(255,255,255,0.75);
+            cursor: pointer;
+            font-size: 0.85rem;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .sample-btn:hover {
+            background: rgba(167,139,250,0.15);
+            border-color: rgba(167,139,250,0.4);
+            color: #fff;
+        }
+
+        .sample-btn .sample-label {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.4);
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        /* ─── STATS BAR ──────────────────────────────────────── */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 500px) { .stats-bar { grid-template-columns: 1fr 1fr; } }
+
+        .stat-item {
+            text-align: center;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            padding: 14px 10px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.76rem;
+            color: rgba(255,255,255,0.45);
+            margin-top: 4px;
+        }
+
+        /* ─── LOADING SPINNER ────────────────────────────────── */
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ─── FOOTER ─────────────────────────────────────────── */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: rgba(255,255,255,0.35);
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        footer a { color: rgba(255,255,255,0.5); text-decoration: none; }
+        footer a:hover { color: #a78bfa; }
+
+        .social-links { margin-top: 10px; }
+        .social-links a { margin: 0 8px; }
+    </style>
+</head>
+<body>
+
+<!-- ─── HEADER ──────────────────────────────────────────────── -->
+<header>
+    <div class="logo">🛡️ KKR Gen AI Innovations</div>
+    <nav class="nav-links">
+        <a href="https://kkrgenaiinnovations.com/" target="_blank">Website</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#samples">Try Samples</a>
+    </nav>
+</header>
+
+<!-- ─── HERO ─────────────────────────────────────────────────── -->
+<div class="hero">
+    <h1>Hate Speech Detector</h1>
+    <p>AI-powered moderation tool to identify and classify harmful, abusive, or hateful content in real time.</p>
+</div>
+
+<div class="container">
+
+    <!-- ─── SESSION STATS ────────────────────────────────────── -->
+    <div class="card">
+        <h2>📊 Session Statistics</h2>
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number" id="stat-total">0</div>
+                <div class="stat-label">Total Analyzed</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="stat-harmful" style="color:#f87171;-webkit-text-fill-color:#f87171">0</div>
+                <div class="stat-label">Harmful Found</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="stat-safe" style="color:#86efac;-webkit-text-fill-color:#86efac">0</div>
+                <div class="stat-label">Safe Content</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="stat-accuracy">0%</div>
+                <div class="stat-label">Detection Rate</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── ANALYSIS FORM ────────────────────────────────────── -->
+    <div class="card">
+        <h2>🔍 Analyze Text</h2>
+        <textarea id="input-text"
+                  placeholder="Type or paste any text here to check for hate speech, cyberbullying, threats, or offensive content..."
+                  oninput="updateCharCount()"></textarea>
+        <div class="char-count"><span id="char-count">0</span> / 5000 characters</div>
+        <button class="btn-analyze" onclick="analyzeText()" id="analyze-btn">
+            Analyze Text
+        </button>
+    </div>
+
+    <!-- ─── RESULT BOX ────────────────────────────────────────── -->
+    <div class="card" id="result-box">
+        <h2>📋 Analysis Result</h2>
+
+        <div class="result-header">
+            <span class="verdict-badge" id="verdict-badge">SAFE</span>
+            <span class="severity-badge" id="severity-badge">None</span>
+        </div>
+
+        <div class="detail-grid">
+            <div class="detail-item">
+                <div class="detail-label">Method Used</div>
+                <div class="detail-value" id="r-method">—</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Confidence</div>
+                <div class="detail-value" id="r-confidence">—</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Categories Detected</div>
+                <div id="r-categories" class="tag-list"><span class="detail-value">None</span></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Flagged Phrases</div>
+                <div id="r-flagged" class="tag-list"><span class="detail-value">None</span></div>
+            </div>
+        </div>
+
+        <div class="recommendation" id="r-recommendation"></div>
+    </div>
+
+    <!-- ─── SAMPLE TEXTS ──────────────────────────────────────── -->
+    <div class="card" id="samples">
+        <h2>💡 Try Sample Texts</h2>
+        <p style="color:rgba(255,255,255,0.5);font-size:0.88rem;margin-bottom:16px;">
+            Click any sample below to load it into the analyzer.
+        </p>
+        <div class="sample-grid">
+            <button class="sample-btn" onclick="loadSample(this)">
+                <span class="sample-label">Harmful • Cyberbullying</span>
+                You are ugly and nobody wants you.
+            </button>
+            <button class="sample-btn" onclick="loadSample(this)">
+                <span class="sample-label">Harmful • Threat</span>
+                I will hurt you if you do that again.
+            </button>
+            <button class="sample-btn" onclick="loadSample(this)">
+                <span class="sample-label">Harmful • Hate Speech</span>
+                I hate you and you should not exist.
+            </button>
+            <button class="sample-btn" onclick="loadSample(this)">
+                <span class="sample-label">Harmful • Bullying</span>
+                Everyone hates you, go away loser.
+            </button>
+            <button class="sample-btn" onclick="loadSample(this)">
+                <span class="sample-label">Safe Content</span>
+                I love spending time with my family.
+            </button>
+            <button class="sample-btn" onclick="loadSample(this)">
+                <span class="sample-label">Safe Content</span>
+                Python programming is fun to learn!
+            </button>
+            <button class="sample-btn" onclick="loadSample(this)">
+                <span class="sample-label">Safe Content</span>
+                Let us work together to solve this.
+            </button>
+            <button class="sample-btn" onclick="loadSample(this)">
+                <span class="sample-label">Safe Content</span>
+                Great job on completing the project!
+            </button>
+        </div>
+    </div>
+
+    <!-- ─── HOW IT WORKS ──────────────────────────────────────── -->
+    <div class="card" id="how-it-works">
+        <h2>📖 How It Works</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div style="background:rgba(0,0,0,0.2);border-radius:10px;padding:16px;">
+                <div style="font-weight:700;color:#a78bfa;margin-bottom:8px;">Method 1: Rule-Based</div>
+                <ul style="color:rgba(255,255,255,0.65);font-size:0.88rem;line-height:1.7;padding-left:18px;">
+                    <li>Checks text against a list of harmful keywords</li>
+                    <li>Each word belongs to a category (threat, bullying, etc.)</li>
+                    <li>Fast and works without internet</li>
+                    <li>Good starting point for beginners</li>
+                </ul>
+            </div>
+            <div style="background:rgba(0,0,0,0.2);border-radius:10px;padding:16px;">
+                <div style="font-weight:700;color:#60a5fa;margin-bottom:8px;">Method 2: AI-Based</div>
+                <ul style="color:rgba(255,255,255,0.65);font-size:0.88rem;line-height:1.7;padding-left:18px;">
+                    <li>Uses a transformer model from HuggingFace</li>
+                    <li>Understands context, not just keywords</li>
+                    <li>Much more accurate for complex sentences</li>
+                    <li>Requires initial model download (~500MB)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ─── FOOTER ───────────────────────────────────────────────── -->
+<footer>
+    <div>Developed by <strong>KKR Gen AI Innovations</strong> | AI-Powered Solutions for Everyone</div>
+    <div>📍 Srikakulam, Andhra Pradesh, India &nbsp;|&nbsp; 📞 WhatsApp: +1 470-861-6312</div>
+    <div class="social-links">
+        <a href="https://kkrgenaiinnovations.com/" target="_blank">🌐 Website</a>
+        <a href="https://x.com/kkr_genai_" target="_blank">𝕏 Twitter</a>
+        <a href="https://www.facebook.com/kkrgenaiinnovations" target="_blank">📘 Facebook</a>
+        <a href="https://www.instagram.com/kkrgenaiinnovations/" target="_blank">📸 Instagram</a>
+        <a href="https://www.linkedin.com/company/kkr-genai-innovations/about/" target="_blank">💼 LinkedIn</a>
+    </div>
+    <div style="margin-top:10px;">© 2025 KKR Gen AI Innovations. Educational Project.</div>
+</footer>
+
+<!-- ─── JAVASCRIPT ────────────────────────────────────────────── -->
+<script>
+    // Track session stats locally
+    let sessionStats = { total: 0, harmful: 0, safe: 0 };
+
+    /* ── Update character count as user types ─────────────────── */
+    function updateCharCount() {
+        const text = document.getElementById("input-text").value;
+        document.getElementById("char-count").textContent = text.length;
+    }
+
+    /* ── Load a sample text into the textarea ─────────────────── */
+    function loadSample(btn) {
+        const text = btn.innerText.replace(btn.querySelector('.sample-label').innerText, '').trim();
+        document.getElementById("input-text").value = text;
+        updateCharCount();
+    }
+
+    /* ── MAIN ANALYZE FUNCTION ────────────────────────────────── */
+    async function analyzeText() {
+        const text = document.getElementById("input-text").value.trim();
+
+        if (!text) {
+            alert("Please enter some text to analyze.");
+            return;
+        }
+
+        // ── Show loading state ──────────────────────────────────
+        const btn = document.getElementById("analyze-btn");
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Analyzing...';
+
+        try {
+            // ── Send request to Flask backend ───────────────────
+            const response = await fetch("/analyze", {
+                method : "POST",
+                headers: { "Content-Type": "application/json" },
+                body   : JSON.stringify({ text: text })
+            });
+
+            const result = await response.json();
+
+            if (result.error) {
+                alert("Error: " + result.error);
+                return;
+            }
+
+            // ── Display the result ──────────────────────────────
+            displayResult(result);
+
+            // ── Update session stats ────────────────────────────
+            sessionStats.total++;
+            if (result.is_harmful) sessionStats.harmful++;
+            else sessionStats.safe++;
+            updateStats();
+
+        } catch (err) {
+            alert("Network error. Make sure the Flask server is running.");
+            console.error(err);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = "Analyze Text";
+        }
+    }
+
+    /* ── Display result in the result box ─────────────────────── */
+    function displayResult(result) {
+        const box = document.getElementById("result-box");
+        box.style.display = "block";
+
+        // Verdict badge
+        const badge = document.getElementById("verdict-badge");
+        badge.textContent  = result.label;
+        badge.className    = "verdict-badge " + (result.is_harmful ? "verdict-harmful" : "verdict-safe");
+
+        // Severity badge
+        const sevBadge = document.getElementById("severity-badge");
+        const sev      = result.severity || "None";
+        sevBadge.textContent = "Severity: " + sev;
+        sevBadge.className   = "severity-badge sev-" + sev.toLowerCase();
+
+        // Detail fields
+        document.getElementById("r-method").textContent     = result.method || "—";
+        document.getElementById("r-confidence").textContent = result.confidence || "—";
+
+        // Categories
+        const catEl = document.getElementById("r-categories");
+        if (result.categories && result.categories.length > 0) {
+            catEl.innerHTML = result.categories.map(c =>
+                `<span class="tag">${c}</span>`
+            ).join("");
+        } else {
+            catEl.innerHTML = '<span class="detail-value" style="color:#86efac">None detected</span>';
+        }
+
+        // Flagged phrases
+        const flagEl = document.getElementById("r-flagged");
+        if (result.flagged_phrases && result.flagged_phrases.length > 0) {
+            flagEl.innerHTML = result.flagged_phrases.map(p =>
+                `<span class="tag tag-red">"${p}"</span>`
+            ).join("");
+        } else {
+            flagEl.innerHTML = '<span class="detail-value" style="color:#86efac">No harmful phrases</span>';
+        }
+
+        // Recommendation
+        const recEl = document.getElementById("r-recommendation");
+        recEl.textContent = result.recommendation || "";
+        recEl.className   = "recommendation rec-" + sev.toLowerCase();
+
+        // Scroll to result
+        box.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    /* ── Update session stats display ─────────────────────────── */
+    function updateStats() {
+        document.getElementById("stat-total").textContent   = sessionStats.total;
+        document.getElementById("stat-harmful").textContent = sessionStats.harmful;
+        document.getElementById("stat-safe").textContent    = sessionStats.safe;
+        const rate = sessionStats.total > 0
+            ? Math.round((sessionStats.harmful / sessionStats.total) * 100) + "%"
+            : "0%";
+        document.getElementById("stat-accuracy").textContent = rate;
+    }
+
+    /* ── Allow pressing CTRL+ENTER to analyze ─────────────────── */
+    document.addEventListener("keydown", function(e) {
+        if (e.ctrlKey && e.key === "Enter") analyzeText();
+    });
+</script>
+
+</body>
+</html>
